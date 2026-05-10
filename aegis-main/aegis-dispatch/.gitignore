@@ -1,0 +1,8 @@
+# Compiled artifacts
+/target/
+
+# Cargo metadata
+*.rs.bk
+*.pdb
+debug/
+release/

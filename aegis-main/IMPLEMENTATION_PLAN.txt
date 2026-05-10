@@ -1,0 +1,55 @@
+# Implementation Plan - Aegis Messenger [Phase 1: Android & PQ-Core]
+
+This phase focuses on building the "Unhackable" foundation: the Rust cryptographic core and its integration into an Android application with hardware-backed security.
+
+## User Review Required
+
+> [!IMPORTANT]
+> **Hardware Key Storage (Android Keystore):**
+> We will use `KeyGenParameterSpec` with `setIsStrongBoxBacked(true)` for devices that support it (Pixel 3+, etc.). This ensures keys are stored in a dedicated hardware chip physically separate from the CPU. On older devices, we fall back to the standard TEE (Trusted Execution Environment).
+> **Decision:** Enforce "Best Effort" (fallback to standard TEE or software) to support older devices (4G onwards) as requested by user.
+
+---
+
+## Proposed Changes
+
+### 1. `aegis-core` (Rust Library)
+The heart of the system. It will be compiled to a static library (`.a`) for Android (JNI).
+
+#### [NEW] [Cargo.toml](file:///f:/RHM/aegis-core/Cargo.toml)
+Dependencies: `pqcrypto-kyber`, `aes-gcm`, `serde`, `uniffi` (for safe JNI/Kotlin bindings).
+
+#### [NEW] [src/crypto/spqr.rs](file:///f:/RHM/aegis-core/src/crypto/spqr.rs)
+Implementation of the Sparse Post-Quantum Ratchet.
+- `Ratchet::new()`: Initialize with Kyber-1024.
+- `Ratchet::encrypt()` / `Ratchet::decrypt()`: Per-message 256-bit AES-GCM.
+- `Ratchet::sparse_update()`: The expensive PQ update triggered every X messages.
+
+#### [NEW] [src/lib.rs](file:///f:/RHM/aegis-core/src/lib.rs)
+The JNI/UniFFI wrapper exposing high-level methods to Android: `sendMessage()`, `receiveMessage()`, `syncWhatsApp()`.
+
+### 2. `aegis-android` (Kotlin App)
+The shell that provides the UI and hardware access.
+
+#### [NEW] [AegisSecurityProvider.kt](file:///f:/RHM/aegis-android/app/src/main/java/com/aegis/security/AegisSecurityProvider.kt)
+Handles interaction with the **Android Keystore**. It generates a Master Seed inside the hardware enclave that the Rust core uses to derive all session keys.
+
+#### [NEW] [MigrationActivity.kt](file:///f:/RHM/aegis-android/app/src/main/java/com/aegis/ui/MigrationActivity.kt)
+Implementation of the "Linked Device" QR code scanner to pull identity and history from WhatsApp.
+
+---
+
+## Open Questions
+
+1. **Rust Library Wrapper:** Using **UniFFI** (safer, easier) for the Rust-Kotlin bridge as requested. 
+2. **Persistence:** Using **SQLCipher** for the local database inside Android as requested. 
+
+## Verification Plan
+
+### Automated Tests
+- `cargo test`: Verifying the SPQR state machine (perfect forward secrecy and post-compromise security).
+- Android Instrumentation Tests: Verifying that keys generated in the Keystore are indeed non-exportable.
+
+### Manual Verification
+- Deploying the `.apk` to a physical Android device.
+- Performing a "Mock Migration" where we simulate scanning a WhatsApp QR code and fetching data over a WebSocket.

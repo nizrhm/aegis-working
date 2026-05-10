@@ -1,0 +1,10 @@
+.git
+android-ndk-r26b
+aegis-android
+aegis-core/target
+aegis-dispatch/target
+*.md
+*.txt
+.gitignore
+.gemini
+render.yaml

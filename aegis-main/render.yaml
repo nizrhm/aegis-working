@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: aegis-dispatch
+    runtime: docker
+    plan: free
+    region: singapore  # Closest free-tier region to India
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: REDIS_URL
+        sync: false  # Paste your Upstash Redis URL in the Render Dashboard

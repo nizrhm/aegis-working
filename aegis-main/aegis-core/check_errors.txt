@@ -1,0 +1,37 @@
+    Checking pqcrypto-traits v0.3.5
+    Checking pqcrypto-kyber v0.8.1
+    Checking aegis-core v0.1.0 (/mnt/f/RHM/aegis-core)
+warning: unused import: `OsRng`
+ --> src/crypto/spqr.rs:4:27
+  |
+4 | ...Aead, OsRng};
+  |          ^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `zeroize::Zeroize`
+ --> src/crypto/spqr.rs:6:5
+  |
+6 | use zeroize::Zeroize;
+  |     ^^^^^^^^^^^^^^^^
+
+error[E0716]: temporary value dropped while borrowed
+  --> src/crypto/spqr.rs:52:40
+   |
+52 | ...e(&self.generate_nonce());
+   |       ^^^^^^^^^^^^^^^^^^^^^ - temporary value is freed at the end of this statement
+   |       |
+   |       creates a temporary value which is freed while still in use
+53 | ...
+54 | ...ypt(nonce, plaintext).expect(...
+   |        ----- borrow later used here
+   |
+help: consider using a `let` binding to create a longer lived value
+   |
+52 ~         let binding = self.generate_nonce();
+53 ~         let nonce = Nonce::from_slice(&binding);
+   |
+
+For more information about this error, try `rustc --explain E0716`.
+warning: `aegis-core` (lib) generated 2 warnings
+error: could not compile `aegis-core` (lib) due to 1 previous error; 2 warnings emitted

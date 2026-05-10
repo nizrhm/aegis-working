@@ -1,0 +1,22 @@
+# Gradle
+.gradle/
+build/
+
+# Android Studio
+.idea/
+*.iml
+.navigation/
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+
+# Build outputs
+*.apk
+*.aar
+*.aab
+
+# Keys/Secrets
+*.jks
+*.keystore
+google-services.json

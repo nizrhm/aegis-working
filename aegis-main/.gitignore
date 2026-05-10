@@ -1,0 +1,18 @@
+# OS-specific
+.DS_Store
+Thumbs.db
+
+# JetBrains / VS Code
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Aegis-Specific (Local Environment)
+.gemini/
+android-ndk-r26b/
+tmp/
+local.properties
+
+# Logs
+*.log
